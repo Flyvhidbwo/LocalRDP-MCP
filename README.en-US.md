@@ -15,6 +15,22 @@ LocalRDP MCP gives the agent a **separate Windows child session** on the same co
 | Text and vision | Read UI Automation controls by window ID, or request screenshots for a vision model. |
 | Input checks | The viewer stays outside the display area. Input is blocked when the preview is visible or the viewer's position cannot be verified. |
 
+## Agent compatibility
+
+The Windows client must be able to launch **local stdio MCP servers**. Model choice determines whether it can use screenshots.
+
+| Agent or host | Level of verification | Setup |
+| --- | --- | --- |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md) | The CLI plugin found 18 tools and read online status. The desktop application's bundled CLI installed the GitHub tag. No full Electron chat run. | `.\Register.ps1 -Targets DSH` or the profile bundle below |
+| [Codex](https://developers.openai.com/codex/mcp/) | Codex app-server discovered 18 tools. Independent MCP checks verified reuse and UI tree reads. | `.\Register.ps1 -Targets Codex` |
+| [Claude Code](https://code.claude.com/docs/en/mcp) | User registration succeeded. `claude mcp get localrdp` reported Connected. No model conversation test. | `.\Register.ps1 -Targets Claude` |
+| Cursor, VS Code / GitHub Copilot, Claude Desktop, Gemini CLI, Cline, OpenCode v2 | Documented local stdio support. Individual clients have not been tested with this project. | [Manual configuration](docs/compatibility.md#manual) |
+| Remote HTTP/SSE-only clients, cloud sandboxes and browser-only chat | No direct transport to the Windows tray | Run the MCP host in the active Windows user session |
+
+**Models.** Tool-capable text models can read control names and bounds with `desktop_tree`. For screenshots, the model must accept images and the host must forward MCP image content. Canvas-based apps often need vision.
+
+**Workloads.** Suitable for forms, office workflows and GUI checks in ordinary Windows apps. The child shares disk access. Elevated windows, secure prompts and independent simultaneous desktops are outside the supported scope. See the [compatibility guide](docs/compatibility.md#english).
+
 ## Getting started
 
 Tested on Windows 11 Pro x64 with .NET Framework 4.8. Windows Home is unsupported. Use a machine where local RDP child sessions are available and permitted. Registration scripts require PowerShell 7.

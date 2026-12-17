@@ -22,6 +22,8 @@
     "assets/icon-128.png",
     "docs/guide.zh-CN.md",
     "docs/verification.md",
+    "docs/compatibility.md",
+    "examples",
     "vendor/LocalRDP/LICENSE"
   ],
   "dsh": {

@@ -17,6 +17,25 @@
 
 这项隔离只覆盖经 `localrdp` 的 `desktop_*` 工具执行的操作。**内置 Computer Use 仍可能占用主桌面。** Windows 任务视图里的“新建桌面”也不会创建这种独立登录会话。
 
+## 适配哪些 Agent
+
+接入点是 **Agent 客户端的本地 MCP 功能**。同一个模型换到不同客户端，能调用的工具也会不同。这里的“已验证”只覆盖表中列出的步骤。
+
+| Agent / 客户端 | 验证到哪一步 | 如何接入 |
+| --- | --- | --- |
+| [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md) | CLI 客户端插件发现 18 个工具并读取在线状态。桌面版自带 CLI 通过 GitHub 标签安装了插件，未在 Electron 聊天中跑完整任务 | `.\Register.ps1 -Targets DSH` 或下文的单配置档插件 |
+| [OpenAI Codex](https://developers.openai.com/codex/mcp/) | Codex app-server 发现 18 个工具。独立 MCP 测试验证了子桌面复用和读取控件 | `.\Register.ps1 -Targets Codex` |
+| [Claude Code](https://code.claude.com/docs/en/mcp) | 用户级注册成功，`claude mcp get localrdp` 返回 Connected。未测试模型对话 | `.\Register.ps1 -Targets Claude` |
+| Cursor、VS Code / GitHub Copilot、Claude Desktop | 官方支持本地 stdio，尚未逐一实测 | [按客户端配置](docs/compatibility.md#manual) |
+| Gemini CLI、Cline、OpenCode v2 | 官方支持本地 stdio，尚未逐一实测 | [按客户端配置](docs/compatibility.md#manual) |
+| 只支持远程 HTTP/SSE 的平台、云端沙箱、纯网页聊天 | 当前版本无法直接连接 Windows 托盘 | 需要在这台 Windows 电脑上运行支持本地工具的客户端 |
+
+**选模型时看两件事。** 能调用工具的纯文本模型可以用 `desktop_tree` 读窗口、按钮和输入框。视觉模型还需要客户端能传递图片，才能用 `desktop_observe` 看截图。画布、游戏和远程画面可能没有可读控件，优先用视觉模式。
+
+**选项目时看程序在哪里运行。** 适合有 Windows 图形界面的表单、办公工具、桌面软件和 GUI 测试。打开项目文件后可以在子桌面操作，主桌面从磁盘读取保存结果。仅支持同机同账户的活动主会话。需要 UAC、安全桌面、管理员窗口或多个 Agent 同时独占不同桌面的工作不适用。
+
+[查看客户端示例、系统版本、项目适配边界和排障指南 →](docs/compatibility.md)
+
 ## 快速上手
 
 在支持 RDP 子会话的 Windows x64 电脑上使用。已在 Windows 11 专业版验证。请先确认系统版本和组织策略允许本机子会话。需要 .NET Framework 4.8，注册脚本需要 PowerShell 7。Windows 家庭版不在支持范围内。

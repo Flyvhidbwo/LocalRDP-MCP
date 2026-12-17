@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "localrdp": {
+      "type": "stdio",
+      "command": "C:/Tools/LocalRDP-MCP/bin/LocalRdpMcp.exe",
+      "args": [
+        "--stdio"
+      ]
+    }
+  }
+}

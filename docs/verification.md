@@ -6,8 +6,9 @@ Test environment: Windows 11 Pro x64, with a remote parent session. These checks
 | --- | --- |
 | Stdio | Codex discovered 18 tools. The DSH 0.2.1-rc.2 MCP client plugin discovered 18 and read the connected child status. Claude Code reported Connected. |
 | DSH configuration | The CLI and the desktop application's bundled CLI each composed one entry in the web profile. The Electron-only desktop profile and full model conversations were not exercised. |
-| Bundle install | In a separate DSH home, the bundled CLI installed a local tarball through `dsh plugin --profile web add`. Both CLIs also composed the bundle in an isolated web profile. No model call was made. |
+| Bundle install | In a separate DSH home, the bundled CLI installed a local tarball through `dsh plugin --profile web add`. Both CLIs also composed the bundle in an isolated web profile. A clean second profile also installed the public GitHub tag v1.2.0 and resolved exactly one localrdp entry. No model call was made. |
 | Reuse | Three independent clients connected to the same hidden child without starting a new login. |
+| MCP versions | 2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25 each returned the requested version, successful ping, 18 tools and a connected child status. |
 | Contention | Three test clients queued in order. A non-owner could not release the active lease. Process exit and idle expiry released control. |
 | Accessibility | The test form exposed 13 nodes including its edit field and button. A second query by window ID read a background form without changing the foreground. No clicks or typing were used in this check. |
 | Pointer isolation | In a single 1.1 test the child pointer moved 640 pixels while the main pointer, foreground window and last-input timestamp stayed unchanged in 214 samples during and after the move. Version 1.2 retains the off-screen check. The live pointer test was not repeated for this release. |
