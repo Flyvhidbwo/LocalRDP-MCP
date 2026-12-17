@@ -1,6 +1,7 @@
 {
   "name": "localrdp-mcp",
   "version": "1.2.0",
+  "license": "MIT",
   "description": "Give DeepSeek Harness a separate Windows child desktop via a local MCP server. Requires the Windows runtime from Releases.",
   "repository": {
     "type": "git",

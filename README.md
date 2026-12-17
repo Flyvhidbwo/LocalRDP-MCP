@@ -64,4 +64,8 @@ node .\tests\test-lease.cjs
 
 [完整工具说明](docs/guide.zh-CN.md) · [验证方法](docs/verification.md) · [微软子会话文档](https://learn.microsoft.com/en-us/windows/win32/termserv/child-sessions)
 
+## 许可和致谢
+
+LocalRDP MCP 采用 [MIT 许可证](LICENSE)，包含 v1.2.0 版本。分发时请保留版权声明和许可文本。
+
 基于 [charles-cty/LocalRDP](https://github.com/charles-cty/LocalRDP/tree/eb555fc9a8a2c2b0afe44f7380470d26c66443c0) 修改，保留[上游 MIT 许可证](vendor/LocalRDP/LICENSE)。感谢 [Anode 的指针问题记录](https://github.com/skulitom/Anode/blob/main/bugreports/2026-09-18-viewer-moves-the-real-pointer.md) 对隐藏预览仍会影响主指针的分析。

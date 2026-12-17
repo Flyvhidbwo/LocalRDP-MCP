@@ -52,4 +52,8 @@ The bundle configures DSH's MCP client. It does not download or start a Windows 
 
 Use Visual Studio 2022 with MSVC x64, ATL, CMake, the Windows SDK and Roslyn. Build in a separate folder. Run `.\Build.ps1` and then `.\tests\Test-Mcp.ps1`. Node.js is required only for the offline queue test, `node tests/test-lease.cjs`.
 
+## License and credits
+
+LocalRDP MCP is available under the [MIT license](LICENSE), including version 1.2.0. Retain the copyright and license notices when redistributing it.
+
 This project adapts [charles-cty/LocalRDP](https://github.com/charles-cty/LocalRDP/tree/eb555fc9a8a2c2b0afe44f7380470d26c66443c0) under its [MIT license](vendor/LocalRDP/LICENSE). See also [Windows child sessions](https://learn.microsoft.com/en-us/windows/win32/termserv/child-sessions) and [Anode's report on pointer reflection](https://github.com/skulitom/Anode/blob/main/bugreports/2026-09-18-viewer-moves-the-real-pointer.md).
