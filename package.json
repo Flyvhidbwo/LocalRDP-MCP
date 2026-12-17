@@ -1,0 +1,32 @@
+{
+  "name": "localrdp-mcp",
+  "version": "1.2.0",
+  "description": "Give DeepSeek Harness a separate Windows child desktop via a local MCP server. Requires the Windows runtime from Releases.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flyvhidbwo/LocalRDP-MCP.git"
+  },
+  "homepage": "https://github.com/Flyvhidbwo/LocalRDP-MCP#readme",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "windows",
+    "mcp",
+    "rdp",
+    "computer-use"
+  ],
+  "files": [
+    "cordis.patch.yml",
+    "README.en-US.md",
+    "assets/icon-128.png",
+    "docs/guide.zh-CN.md",
+    "docs/verification.md",
+    "vendor/LocalRDP/LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "private": true
+}

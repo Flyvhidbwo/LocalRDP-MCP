@@ -1,0 +1,15 @@
+# DSH bundle for users who prefer per-profile configuration. The Windows runtime
+# is installed separately. Do not combine this with Register.ps1 -Targets DSH.
+- insert:
+    - id: mcp-localrdp
+      name: '@deepseek-ai/dsh-mcp-client'
+      disabled: !!js "process.platform !== 'win32'"
+      config:
+        serverName: localrdp
+        transport: stdio
+        command: !!js "process.env.LOCALRDP_MCP_EXE || (process.env.LOCALAPPDATA + '/LocalRDP-MCP/bin/LocalRdpMcp.exe')"
+        args: ['--stdio']
+        toolCallTimeoutMs: 125000
+        failOnStartupError: false
+        reconnect:
+          enabled: false
