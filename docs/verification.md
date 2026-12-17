@@ -4,6 +4,7 @@ Test environment: Windows 11 Pro x64, with a remote parent session. These checks
 
 | Check | Observed result |
 | --- | --- |
+| [AI setup guide](install-agent.md) | The fresh-install snippet downloaded the public ZIP, checked its SHA-256 and all five EXEs, and extracted to a temporary directory. The Codex, DSH and Claude Code registration commands ran with isolated config roots. The read-only probe was checked separately against the existing tray. This did not exercise elevation, a new login or an end-to-end AI chat. |
 | Stdio | Codex discovered 18 tools. The DSH 0.2.1-rc.2 MCP client plugin discovered 18 and read the connected child status. Claude Code reported Connected. |
 | DSH configuration | The CLI and the desktop application's bundled CLI each composed one entry in the web profile. The Electron-only desktop profile and full model conversations were not exercised. |
 | Bundle install | In a separate DSH home, the bundled CLI installed a local tarball through `dsh plugin --profile web add`. Both CLIs also composed the bundle in an isolated web profile. A clean second profile also installed the public GitHub tag v1.2.0 and resolved exactly one localrdp entry. No model call was made. |

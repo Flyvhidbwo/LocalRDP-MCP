@@ -1,37 +1,65 @@
-<p align="center"><img src="assets/icon-128.png" width="88" alt="LocalRDP MCP"></p>
+<p align="center"><img src="assets/icon-128.png" width="68" alt="LocalRDP MCP"></p>
 <h1 align="center">LocalRDP MCP</h1>
 
-<p align="center"><strong>Let an agent use Windows without taking your mouse.</strong></p>
-<p align="center"><a href="README.md">简体中文</a> · English · <a href="https://github.com/Flyvhidbwo/LocalRDP-MCP/releases/latest">Download for Windows x64</a></p>
+<p align="center"><strong>Let an agent use Windows in the background while you keep your mouse and keyboard.</strong></p>
+<p align="center"><a href="README.md">简体中文</a> · English · <a href="#install">Ask AI to install</a> · <a href="#agents">Supported agents</a> · <a href="docs/compatibility.md#english">Compatibility</a></p>
 
-You switch to your editor while an agent fills out a form. The pointer jumps back to the browser. If you start typing, your text might go into the wrong window.
+![You edit a document on the main desktop while an agent fills out a form in a child session. Each has its own pointer and keyboard focus. Both can read saved files.](assets/desktop-isolation.en.svg)
 
-LocalRDP MCP gives the agent a **separate Windows child session** on the same computer. It has its own pointer, keyboard focus and windows. You keep using your main desktop and can open a read-only preview from the tray. Both sessions share the same user's files.
+<a id="install"></a>
 
-| Feature | What it does |
-| --- | --- |
-| Local RDP | The tray maintains one loopback child session across MCP client restarts. |
-| Shared control | Independent clients take turns with a FIFO queue and an idle timeout. |
-| Text and vision | Read UI Automation controls by window ID, or request screenshots for a vision model. |
-| Input checks | The viewer stays outside the display area. Input is blocked when the preview is visible or the viewer's position cannot be verified. |
+## Paste this into your AI client
+
+Copy the block below into a client that can open links and run commands on this Windows PC. **DeepSeek Harness, Codex and Claude Code** have dedicated registration scripts.
+
+```text
+Use this guide to install and start LocalRDP MCP on this Windows PC for this client only.
+https://raw.githubusercontent.com/Flyvhidbwo/LocalRDP-MCP/main/docs/install-agent.md
+Reuse an existing install. Ask before enabling Windows features.
+Verify the connection without controlling my main desktop.
+```
+
+Your agent checks the machine, verifies the download, registers the server and checks the connection. You may need to approve a Windows administrator prompt or sign in locally. **Never send a password or PIN to the agent.** If the new tools are missing, reopen the client or start a new conversation.
+
+[Read the setup instructions](docs/install-agent.md) · [Check requirements](docs/compatibility.md#english) · [Download for Windows x64](https://github.com/Flyvhidbwo/LocalRDP-MCP/releases/latest)
+
+## Try a first task
+
+Send this to your agent to check that it can read a form without clicking or typing.
+
+```text
+Use only localrdp desktop_* tools. Keep the preview hidden. Check desktop_status, then
+call desktop_acquire. Once granted, launch testpad with autoCloseTest=true using
+desktop_launch. Read the input and button names with desktop_tree. Do not click, type
+or use built-in computer use. Always call desktop_release on exit. Leave the session running.
+```
+
+Look for `Test input` and `Verify input`. The empty form closes after about 15 seconds. Double-click the blue and teal tray icon to check progress. A visible preview pauses automated input.
+
+**Tell your agent to use only the `localrdp` server's `desktop_*` tools.** Built-in computer use and legacy `window_*` tools can still affect your main desktop. LocalRDP uses loopback RDP to create a separate child session under the same Windows account. Task View virtual desktops share a pointer.
+
+<a id="agents"></a>
 
 ## Agent compatibility
 
-The Windows client must be able to launch **local stdio MCP servers**. Model choice determines whether it can use screenshots.
+The Windows client must be able to launch **local stdio MCP servers**. Multiple clients can take turns using the same child session and its open applications.
 
-| Agent or host | Level of verification | Setup |
-| --- | --- | --- |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md) | The CLI plugin found 18 tools and read online status. The desktop application's bundled CLI installed the GitHub tag. No full Electron chat run. | `.\Register.ps1 -Targets DSH` or the profile bundle below |
-| [Codex](https://developers.openai.com/codex/mcp/) | Codex app-server discovered 18 tools. Independent MCP checks verified reuse and UI tree reads. | `.\Register.ps1 -Targets Codex` |
-| [Claude Code](https://code.claude.com/docs/en/mcp) | User registration succeeded. `claude mcp get localrdp` reported Connected. No model conversation test. | `.\Register.ps1 -Targets Claude` |
-| Cursor, VS Code / GitHub Copilot, Claude Desktop, Gemini CLI, Cline, OpenCode v2 | Documented local stdio support. Individual clients have not been tested with this project. | [Manual configuration](docs/compatibility.md#manual) |
-| Remote HTTP/SSE-only clients, cloud sandboxes and browser-only chat | No direct transport to the Windows tray | Run the MCP host in the active Windows user session |
+| Agent or host | Level of verification |
+| --- | --- |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md) | The CLI plugin found 18 tools and read online status. The desktop application's bundled CLI installed the GitHub tag. No full Electron chat run. |
+| [Codex](https://developers.openai.com/codex/mcp/) | Codex app-server discovered 18 tools. Independent MCP checks verified reuse and UI tree reads. |
+| [Claude Code](https://code.claude.com/docs/en/mcp) | User registration succeeded. `claude mcp get localrdp` reported Connected. No model conversation test. |
+| Cursor, VS Code / GitHub Copilot, Claude Desktop, Gemini CLI, Cline, OpenCode v2 | Documented local stdio support. Individual clients have not been tested with this project. |
+| Remote HTTP/SSE-only clients, cloud sandboxes and browser-only chat | No direct transport to the Windows tray |
 
 **Models.** Tool-capable text models can read control names and bounds with `desktop_tree`. For screenshots, the model must accept images and the host must forward MCP image content. Canvas-based apps often need vision.
 
 **Workloads.** Suitable for forms, office workflows and GUI checks in ordinary Windows apps. The child shares disk access. Elevated windows, secure prompts and independent simultaneous desktops are outside the supported scope. See the [compatibility guide](docs/compatibility.md#english).
 
-## Getting started
+## Alternative setup options
+
+<details>
+<summary>Manual Windows setup and client registration</summary>
 
 Tested on Windows 11 Pro x64 with .NET Framework 4.8. Windows Home is unsupported. Use a machine where local RDP child sessions are available and permitted. Registration scripts require PowerShell 7.
 
@@ -40,13 +68,12 @@ Tested on Windows 11 Pro x64 with .NET Framework 4.8. Windows Home is unsupporte
 3. Back in a regular PowerShell session, run `.\Register.ps1 -Targets DSH`, `.\Register.ps1 -Targets Codex,Claude` or `.\Register.ps1 -All`. Use `-Remove` to undo a registration. Other clients can launch the absolute path to `bin\LocalRdpMcp.exe` with `--stdio`. All clients must use the same installation and active Windows user session as the tray.
 4. Open `bin\LocalRdpDesk.exe` once without elevation. Handle any Windows authentication prompt yourself. Restart your MCP client if needed.
 
-Start with a read-only inspection of the test form.
+See [configuration examples for other clients](docs/compatibility.md#manual).
 
-> Use only localrdp desktop tools. Check desktop_status and request desktop_acquire. After it is granted, launch testpad in the child and use desktop_tree to report the input field and button names. Do not click or type. Keep the preview hidden and release the lease with desktop_release even on failure. Leave the child running. Do not fall back to built-in computer use or window tools.
+</details>
 
-Check for `connected=true`, `viewerOffScreen=true` and `previewVisible=false`. If Windows denies focus, pass the desired window ID from `windows` to `desktop_tree`. A background tree frame only permits a focus attempt. Observe the foreground again before input.
-
-## DeepSeek Harness bundle
+<details>
+<summary>DeepSeek Harness profile bundle</summary>
 
 Use **one** integration method. The registration script adds an entry to the DSH home overlay. For a single profile, install this repository's [Cordis bundle](cordis.patch.yml) instead. First extract the runtime so `%LOCALAPPDATA%\LocalRDP-MCP\bin\LocalRdpMcp.exe` exists or set `LOCALRDP_MCP_EXE` to the absolute path before starting DSH.
 
@@ -55,6 +82,8 @@ dsh plugin --profile web add github:Flyvhidbwo/LocalRDP-MCP#v1.2.0
 ```
 
 The bundle configures DSH's MCP client. It does not download or start a Windows login. Check `mcp__localrdp__desktop_status` after launching the tray. No npm account or install scripts are needed.
+
+</details>
 
 ## Boundaries and controls
 
