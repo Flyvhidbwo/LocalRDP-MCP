@@ -68,3 +68,14 @@ jobs:
             if ($toolNames -cnotcontains $name) { throw "Missing MCP tool: $name" }
           }
           Write-Host 'MCP stdio initialize, ping and tools/list passed. No tray, child session or input was tested.'
+
+      - name: Test live stdio with Harness rc.4's MCP SDK version
+        working-directory: tests/sdk-smoke
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node --version
+          npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --fetch-retries=1 --fetch-timeout=20000
+          if ($LASTEXITCODE -ne 0) { throw "MCP SDK install failed: $LASTEXITCODE" }
+          node ./live-stdio.mjs
