@@ -1,0 +1,70 @@
+name: Windows build and MCP smoke
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build all Windows executables
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vsVersion = & $vswhere -latest -version '[17.0,18.0)' -products '*' -requires Microsoft.Component.MSBuild -property installationVersion
+          if ($LASTEXITCODE -ne 0 -or !$vsVersion) { throw 'Visual Studio 2022 not found' }
+          Write-Host "Runner image: $env:ImageOS $env:ImageVersion; VS 2022: $vsVersion"
+          if (Test-Path -LiteralPath ./bin) { throw 'Expected a checkout without prebuilt binaries' }
+          ./Build.ps1 -BuildDir (Join-Path $env:RUNNER_TEMP 'LocalRdpMcpBuild')
+          $expected = 'ChildSessions.exe', 'localrdp.exe', 'LocalRdpMcp.exe', 'LocalRdpDesk.exe', 'ChildAgent.exe'
+          foreach ($name in $expected) {
+            $path = Join-Path ./bin $name
+            if (!(Test-Path -LiteralPath $path -PathType Leaf) -or (Get-Item -LiteralPath $path).Length -eq 0) {
+              throw "Missing or empty build output: $name"
+            }
+          }
+
+      # Hosted Windows runners are elevated. The broker correctly refuses
+      # to start there; keep lease tests on a standard-user active Windows session.
+      - name: Verify MCP over stdio without a desktop session
+        shell: pwsh
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $requests = @(
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+            '{"jsonrpc":"2.0","id":2,"method":"ping"}'
+            '{"jsonrpc":"2.0","id":3,"method":"tools/list"}'
+          )
+          $lines = @($requests | & ./bin/LocalRdpMcp.exe --stdio)
+          if ($LASTEXITCODE -ne 0) { throw "MCP exited with code $LASTEXITCODE" }
+          if ($lines.Count -ne 3) { throw "Expected 3 JSON-RPC responses; got $($lines.Count)" }
+          $replies = @($lines | ForEach-Object { ConvertFrom-Json -InputObject $_ -AsHashtable })
+          for ($i = 0; $i -lt $replies.Count; $i++) {
+            $reply = $replies[$i]
+            if ($reply.jsonrpc -cne '2.0' -or $reply.id -ne ($i + 1) -or $reply.Contains('error') -or !$reply.Contains('result')) {
+              throw "Invalid MCP response to request $($i + 1)"
+            }
+          }
+          if ($replies[0].result.protocolVersion -cne '2025-11-25' -or $replies[0].result.serverInfo.name -cne 'localrdp') {
+            throw 'Unexpected MCP protocol version or server name'
+          }
+          $toolNames = @($replies[2].result.tools | ForEach-Object { $_.name })
+          foreach ($name in 'desktop_status', 'desktop_acquire', 'desktop_release') {
+            if ($toolNames -cnotcontains $name) { throw "Missing MCP tool: $name" }
+          }
+          Write-Host 'MCP stdio initialize, ping and tools/list passed. No tray, child session or input was tested.'
