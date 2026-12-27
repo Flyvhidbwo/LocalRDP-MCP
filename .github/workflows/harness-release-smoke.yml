@@ -13,6 +13,10 @@ jobs:
     if: github.head_ref == 'maintenance/harness-alpha2-release-smoke'
     runs-on: windows-2022
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        harness: ['0.4.0-alpha.2', '0.4.0-rc.1']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,4 +27,6 @@ jobs:
           package-manager-cache: false
       - name: Register and discover without a desktop session
         shell: pwsh
-        run: ./tests/harness-smoke/released-registration.ps1
+        env:
+          HARNESS_SMOKE_VERSION: ${{ matrix.harness }}
+        run: ./tests/harness-smoke/released-registration.ps1 -HarnessVersion $env:HARNESS_SMOKE_VERSION

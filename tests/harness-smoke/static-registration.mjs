@@ -7,13 +7,16 @@ import { Socket } from 'node:net';
 import { setTimeout as wait } from 'node:timers/promises';
 
 assert.ok(process.env.DSH_HOME, 'A dedicated DSH_HOME is required');
+const version = process.env.HARNESS_SMOKE_VERSION;
+assert.ok(['0.4.0-alpha.2', '0.4.0-rc.1'].includes(version), 'Expected an exact Harness fixture version');
 const req = createRequire(join(process.cwd(), 'package.json'));
 const cli = dirname(req.resolve('@deepseek-ai/dsh/package.json'));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
-assert.equal(readJson(join(cli, 'package.json')).version, '0.4.0-alpha.2');
+assert.equal(readJson(join(cli, 'package.json')).version, version);
 const mcp = readJson(req.resolve('@deepseek-ai/dsh-mcp-client/package.json'));
-assert.equal(mcp.version, '0.4.0-alpha.2');
+assert.equal(mcp.version, version);
 assert.equal(mcp.dependencies['@modelcontextprotocol/client'], '2.2.0');
+assert.equal(mcp.dependencies['@modelcontextprotocol/core'], '2.2.0');
 
 // Do not permit the host process to contact providers, telemetry, or other external services.
 const connect = Socket.prototype.connect;
@@ -56,4 +59,4 @@ try {
   await ctx.fiber.dispose();
   await shutdown.shutdown(0);
 }
-console.log('Harness 0.4.0-alpha.2: 18 caller-visible LocalRDP tools; no managed entry; clean Web teardown. No tools invoked.');
+console.log(`Harness ${version}: 18 caller-visible LocalRDP tools; no managed entry; clean Web teardown. No tools invoked.`);

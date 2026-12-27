@@ -1,3 +1,8 @@
+param(
+    [ValidateSet('0.4.0-alpha.2', '0.4.0-rc.1')]
+    [string]$HarnessVersion = '0.4.0-alpha.2'
+)
+
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 if (!$env:GITHUB_ACTIONS -or !$env:RUNNER_TEMP) { throw 'This release smoke is for a disposable GitHub-hosted runner' }
@@ -7,6 +12,7 @@ $runtime = Join-Path $root 'harness'
 $archive = Join-Path $root 'release.zip'
 $env:DSH_HOME = Join-Path $root 'dsh-home'
 $env:DSH_TELEMETRY_DISABLED = '1'
+$env:HARNESS_SMOKE_VERSION = $HarnessVersion
 $null = New-Item -ItemType Directory -Path $runtime, $env:DSH_HOME
 
 try {
@@ -24,7 +30,16 @@ try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'static-registration.mjs') -Destination $runtime
     Push-Location -LiteralPath $runtime
     try {
-        npm install --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --fetch-retries=1 --fetch-timeout=30000 @deepseek-ai/dsh@0.4.0-alpha.2
+        $cliIntegrity = @{
+            '0.4.0-alpha.2' = 'sha512-wgXzkIR5QYz1cTr4N4a1b1sFcAD6R9KtuiUEYCROYJcQ+A396gkeP4mQUD33i/TR4JZ3OLll2qMVdWytOi0LaQ=='
+            '0.4.0-rc.1' = 'sha512-Z255EeeCHrUA7b/4Wp2nR0NvlpqN/rG2Yd3Axci4/7ddnvGd/gsjLcnGjVSIEDp07eav5ZRci3g16hSOmHbJfQ=='
+        }
+        npm install --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --fetch-retries=1 --fetch-timeout=30000 "@deepseek-ai/dsh@$HarnessVersion"
+        $lock = Get-Content -LiteralPath './package-lock.json' -Raw | ConvertFrom-Json -AsHashtable
+        $locked = $lock['packages']['node_modules/@deepseek-ai/dsh']
+        if ($locked.version -cne $HarnessVersion -or $locked.integrity -cne $cliIntegrity[$HarnessVersion]) {
+            throw "Installed Harness CLI does not match the pinned registry tarball ($HarnessVersion)"
+        }
 
         # Run only the DSH target of the verified release installer; it has a dedicated
         # DSH_HOME and does not need to change PATH, start a tray, or configure other clients.
