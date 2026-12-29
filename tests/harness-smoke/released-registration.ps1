@@ -1,6 +1,6 @@
 param(
-    [ValidateSet('0.4.0-alpha.2', '0.4.0-rc.1')]
-    [string]$HarnessVersion = '0.4.0-alpha.2'
+    [ValidateSet('0.4.0-alpha.2', '0.4.0-rc.1', '0.4.1-alpha.1')]
+    [string]$HarnessVersion = '0.4.1-alpha.1'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,6 +33,7 @@ try {
         $cliIntegrity = @{
             '0.4.0-alpha.2' = 'sha512-wgXzkIR5QYz1cTr4N4a1b1sFcAD6R9KtuiUEYCROYJcQ+A396gkeP4mQUD33i/TR4JZ3OLll2qMVdWytOi0LaQ=='
             '0.4.0-rc.1' = 'sha512-Z255EeeCHrUA7b/4Wp2nR0NvlpqN/rG2Yd3Axci4/7ddnvGd/gsjLcnGjVSIEDp07eav5ZRci3g16hSOmHbJfQ=='
+            '0.4.1-alpha.1' = 'sha512-c6jh85kfdRFh57rfBJdpLxKWWR1tFDfA9bn38osIHqSar1j2Colc2Ji+mmRg3Nn20MYweVFSdyPkhCxpZ1rUtA=='
         }
         npm install --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --fetch-retries=1 --fetch-timeout=30000 "@deepseek-ai/dsh@$HarnessVersion"
         $lock = Get-Content -LiteralPath './package-lock.json' -Raw | ConvertFrom-Json -AsHashtable
