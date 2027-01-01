@@ -8,7 +8,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 
 assert.ok(process.env.DSH_HOME, 'A dedicated DSH_HOME is required');
 const version = process.env.HARNESS_SMOKE_VERSION;
-assert.ok(['0.4.0-alpha.2', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.1-alpha.1'].includes(version), 'Expected an exact Harness fixture version');
+assert.ok(['0.4.0-alpha.2', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.1-alpha.1', '0.4.1-alpha.2'].includes(version), 'Expected an exact Harness fixture version');
 const req = createRequire(join(process.cwd(), 'package.json'));
 const cli = dirname(req.resolve('@deepseek-ai/dsh/package.json'));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));

@@ -1,6 +1,6 @@
 param(
-    [ValidateSet('0.4.0-alpha.2', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.1-alpha.1')]
-    [string]$HarnessVersion = '0.4.0-rc.2'
+    [ValidateSet('0.4.0-alpha.2', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.1-alpha.1', '0.4.1-alpha.2')]
+    [string]$HarnessVersion = '0.4.1-alpha.2'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +35,7 @@ try {
             '0.4.0-rc.1' = 'sha512-Z255EeeCHrUA7b/4Wp2nR0NvlpqN/rG2Yd3Axci4/7ddnvGd/gsjLcnGjVSIEDp07eav5ZRci3g16hSOmHbJfQ=='
             '0.4.0-rc.2' = 'sha512-n5YMXGD3N7V6EtogLmrHo7zGZvLMU6NbLnDn5yFBEaZAyGocSGbWIiLa/Yr0mksP9BAbniGJtEMszHIwIQPNyg=='
             '0.4.1-alpha.1' = 'sha512-c6jh85kfdRFh57rfBJdpLxKWWR1tFDfA9bn38osIHqSar1j2Colc2Ji+mmRg3Nn20MYweVFSdyPkhCxpZ1rUtA=='
+            '0.4.1-alpha.2' = 'sha512-ho4yIgprByZQ8WphFfnkErdYuWQ5NVXTEVyJGSuOzAIkzuuMFdohXhTpX6TUgR5OzTQE7SUDMHP3ayDu6wV/VQ=='
         }
         npm install --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org --fetch-retries=1 --fetch-timeout=30000 "@deepseek-ai/dsh@$HarnessVersion"
         $lock = Get-Content -LiteralPath './package-lock.json' -Raw | ConvertFrom-Json -AsHashtable
